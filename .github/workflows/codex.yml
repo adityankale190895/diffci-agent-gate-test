@@ -1,0 +1,52 @@
+# Codex Action: run from the Actions tab with a task. Codex edits the checkout; the next step commits to a
+# codex/ branch and opens the pull request with AGENT_PR_TOKEN if that secret exists, else the built-in token.
+# Needs: the OPENAI_API_KEY secret.
+name: Codex
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: Task for Codex
+        required: true
+        default: Add a subtract(a, b) function to src/math.js and a test for it.
+jobs:
+  codex:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: npm ci
+      - id: codex
+        uses: openai/codex-action@72a8252ca7bc8723ad872daa57b92783c378dc11 # v1.16
+        with:
+          openai-api-key: ${{ secrets.OPENAI_API_KEY }}
+          prompt: ${{ inputs.task }}
+          sandbox: workspace-write
+          output-file: codex-output.md
+      - name: Show what Codex ran
+        if: always()
+        run: cat codex-output.md || true
+      - name: Open the pull request
+        env:
+          GH_TOKEN: ${{ secrets.AGENT_PR_TOKEN || github.token }}
+          TOKEN_KIND: ${{ secrets.AGENT_PR_TOKEN && 'AGENT_PR_TOKEN' || 'GITHUB_TOKEN' }}
+          TASK: ${{ inputs.task }}
+        run: |
+          rm -f codex-output.md
+          if [ -z "$(git status --porcelain)" ]; then echo "Codex changed nothing"; exit 1; fi
+          branch="codex/test-${GITHUB_RUN_ID}"
+          git config user.name "codex-action-test"
+          git config user.email "codex-action-test@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add -A
+          git commit -m "$TASK"
+          git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git push origin "$branch"
+          gh pr create --head "$branch" --title "Codex: $TASK" --body "Opened by the Codex workflow with $TOKEN_KIND (run ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID})."

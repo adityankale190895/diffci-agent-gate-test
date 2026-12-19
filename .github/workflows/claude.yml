@@ -1,0 +1,33 @@
+# Claude Code Action: comment "@claude <task>" on an issue. Claude pushes a claude/ branch as the Claude
+# GitHub App and is allowed to open the pull request itself, so we see whether an app-opened PR is held.
+# Needs: the Claude GitHub App installed on this repository and the ANTHROPIC_API_KEY secret.
+name: Claude
+on:
+  issue_comment:
+    types: [created]
+  issues:
+    types: [opened]
+jobs:
+  claude:
+    if: contains(github.event.comment.body || github.event.issue.body, '@claude')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: npm ci
+      - uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          show_full_output: "true"
+          claude_args: |
+            --max-turns 30
+            --allowedTools "Edit,Read,Write,Bash(npm test:*),Bash(npm run lint:*),Bash(npx --yes @diffci.com/diffci@0.3.102 verify:*),Bash(npx @diffci.com/diffci@0.3.102 verify:*),Bash(npx diffci verify:*),mcp__diffci__diffci_verify,mcp__diffci__diffci_verify_changed,Bash(gh pr create:*)"

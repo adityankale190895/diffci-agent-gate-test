@@ -1,0 +1,62 @@
+# Gemini CLI Action: run from the Actions tab with a task. The DiffCI MCP server is passed through the
+# settings input. The next step commits to a gemini/ branch (a prefix DiffCI does not recognise) and opens
+# the pull request with AGENT_PR_TOKEN if that secret exists, else the built-in token.
+# Needs: the GEMINI_API_KEY secret.
+name: Gemini
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: Task for Gemini
+        required: true
+        default: Add a truncate(text, max) function to src/strings.js and a test for it.
+jobs:
+  gemini:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: npm ci
+      - uses: google-github-actions/run-gemini-cli@f77273f4c914e4bf38440cf36a0369cb64a37489 # v0.1.22
+        with:
+          gemini_api_key: ${{ secrets.GEMINI_API_KEY }}
+          gemini_debug: "true"
+          prompt: ${{ inputs.task }}
+          settings: |
+            {
+              "mcpServers": {
+                "diffci": {
+                  "command": "npx",
+                  "args": ["--yes", "--package", "@diffci.com/diffci@0.3.102", "diffci-mcp"],
+                  "trust": true
+                }
+              },
+              "tools": {
+                "core": ["read_file", "write_file", "replace", "list_directory", "glob", "search_file_content", "run_shell_command(npm)", "run_shell_command(npx)"]
+              }
+            }
+      - name: Open the pull request
+        env:
+          GH_TOKEN: ${{ secrets.AGENT_PR_TOKEN || github.token }}
+          TOKEN_KIND: ${{ secrets.AGENT_PR_TOKEN && 'AGENT_PR_TOKEN' || 'GITHUB_TOKEN' }}
+          TASK: ${{ inputs.task }}
+        run: |
+          rm -rf gemini-artifacts .gemini/telemetry.log 2>/dev/null || true
+          if [ -z "$(git status --porcelain)" ]; then echo "Gemini changed nothing"; exit 1; fi
+          git status --porcelain
+          branch="gemini/test-${GITHUB_RUN_ID}"
+          git config user.name "gemini-action-test"
+          git config user.email "gemini-action-test@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add -A
+          git commit -m "$TASK"
+          git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git push origin "$branch"
+          gh pr create --head "$branch" --title "Gemini: $TASK" --body "Opened by the Gemini workflow with $TOKEN_KIND (run ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID})."

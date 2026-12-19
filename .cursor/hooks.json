@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "hooks": {
+    "stop": [
+      {
+        "command": "npx --yes \"@diffci.com/diffci@0.3.102\" agent-stop --agent cursor",
+        "loop_limit": 3
+      }
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "hooks": {
+    "agentStop": [
+      {
+        "type": "command",
+        "bash": "npx --yes \"@diffci.com/diffci@0.3.102\" agent-stop --agent copilot",
+        "powershell": "npx --yes \"@diffci.com/diffci@0.3.102\" agent-stop --agent copilot",
+        "timeoutSec": 1200
+      }
+    ]
+  }
+}

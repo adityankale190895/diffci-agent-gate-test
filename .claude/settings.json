@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "npx --yes \"@diffci.com/diffci@0.3.102\" agent-stop --agent claude",
+            "timeout": 1200
+          }
+        ]
+      }
+    ]
+  }
+}
