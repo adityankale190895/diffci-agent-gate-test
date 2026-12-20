@@ -21,6 +21,9 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
+env:
+  # Own test repository: count its DiffCI runs as internal usage, not adoption.
+  DIFFCI_USAGE_INTERNAL: "1"
 jobs:
   gate:
     name: Merge gate
