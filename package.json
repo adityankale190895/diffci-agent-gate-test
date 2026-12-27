@@ -7,7 +7,7 @@
     "lint": "node --check src/math.js && node --check src/strings.js && node --check src/dates.js"
   },
   "devDependencies": {
-    "@diffci.com/diffci": "0.3.102",
+    "@diffci.com/diffci": "0.3.106",
     "vitest": "^3.2.4"
   }
 }

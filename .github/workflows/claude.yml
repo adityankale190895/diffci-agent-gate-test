@@ -31,4 +31,4 @@ jobs:
           show_full_output: "true"
           claude_args: |
             --max-turns 30
-            --allowedTools "Edit,Read,Write,Bash(npm test:*),Bash(npm run lint:*),Bash(npx --yes @diffci.com/diffci@0.3.102 verify:*),Bash(npx @diffci.com/diffci@0.3.102 verify:*),Bash(npx diffci verify:*),mcp__diffci__diffci_verify,mcp__diffci__diffci_verify_changed,Bash(gh pr create:*)"
+            --allowedTools "Edit,Read,Write,Bash(npm test:*),Bash(npm run lint:*),Bash(npx --yes @diffci.com/diffci@0.3.106 verify:*),Bash(npx @diffci.com/diffci@0.3.106 verify:*),Bash(npx diffci verify:*),Bash(npx \"@diffci.com/diffci@latest\" verify:*),Bash(npx @diffci.com/diffci@latest verify:*),mcp__diffci__diffci_verify,mcp__diffci__diffci_verify_changed,Bash(gh pr create:*)"
