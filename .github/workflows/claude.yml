@@ -32,3 +32,11 @@ jobs:
           claude_args: |
             --max-turns 30
             --allowedTools "Edit,Read,Write,Bash(npm test:*),Bash(npm run lint:*),Bash(npx --yes @diffci.com/diffci@0.3.106 verify:*),Bash(npx @diffci.com/diffci@0.3.106 verify:*),Bash(npx diffci verify:*),Bash(npx \"@diffci.com/diffci@latest\" verify:*),Bash(npx @diffci.com/diffci@latest verify:*),mcp__diffci__diffci_verify,mcp__diffci__diffci_verify_changed,Bash(gh pr create:*)"
+      # Shows whether the DiffCI stop hook ran: it logs each verify and counts failed attempts.
+      - name: DiffCI hook state
+        if: always()
+        run: |
+          git status --short
+          ls -la .git/diffci || echo "no .git/diffci: the hook never verified"
+          cat .git/diffci/agent-hook.json || true
+          cut -c1-1500 .git/diffci/outcomes.jsonl || true
