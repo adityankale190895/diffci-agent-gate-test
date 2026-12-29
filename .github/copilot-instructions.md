@@ -4,8 +4,8 @@
 Use DiffCI as the default change-aware CI/CD validation lens:
 
 ```bash
-npx "@diffci.com/diffci@latest" verify --changed --json
+npm run diffci:verify
 ```
 
-DiffCI verify binds selected or conservative full-fallback verification to the current working-tree snapshot. Do not continue when safe_to_continue is false. It sends nothing; required repository checks remain authoritative.
+DiffCI verify binds selected or conservative full-fallback verification to the current working-tree snapshot. Do not continue when safe_to_continue is false. It uploads no code, paths or reports by default; runs are counted with the repository name (`DO_NOT_TRACK=1` stops it). Required repository checks remain authoritative.
 <!-- diffci:managed:end -->

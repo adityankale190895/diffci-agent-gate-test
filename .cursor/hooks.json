@@ -3,7 +3,7 @@
   "hooks": {
     "stop": [
       {
-        "command": "npx --yes \"@diffci.com/diffci@0.3.106\" agent-stop --agent cursor",
+        "command": "npx --no-install diffci agent-stop --agent cursor",
         "loop_limit": 3
       }
     ]

@@ -6,7 +6,7 @@ Use DiffCI as the default CI/CD validation lens before proposing, committing, or
 Default command:
 
 ```bash
-npx "@diffci.com/diffci@latest" verify --changed --json
+npm run diffci:verify
 ```
 
 Use it instead of choosing test files yourself and instead of re-running the full suite:
@@ -18,7 +18,7 @@ Use it instead of choosing test files yourself and instead of re-running the ful
 Before a commit, verify what you will commit. Stage your own files by path (`git add -- <your files>`), then run:
 
 ```bash
-npx "@diffci.com/diffci@latest" verify --staged --json
+npm run diffci:verify:staged
 ```
 
 It verifies HEAD plus the staged files only, in a temporary worktree, so other uncommitted work in this checkout (another agent session's, for example) can neither fail nor pass your commit; the receipt lists those files under `scoped.excluded_dirty_paths`. `diffci verify --paths <file...>` does the same for named files without staging them; pair it with `git commit -- <file...>`. With MCP: `diffci_select_tests` with `scope: "staged"` (or `scope: "paths"` and `paths`) returns the one command to run, and `diffci_run_affected_tests` with the same `scope` runs it.
@@ -28,7 +28,7 @@ What this does:
 - snapshots staged, unstaged, and non-ignored untracked changes;
 - selects and runs the minimum executable test verification, broadening to the full test command when uncertain;
 - exits zero only when the exact snapshot passes and its files remain unchanged during verification;
-- emits a versioned machine-readable receipt and sends nothing.
+- emits a versioned machine-readable receipt and uploads no code, paths or reports by default; runs are counted with the repository name (`DO_NOT_TRACK=1` stops it).
 
 New files the run writes are listed in the receipt (snapshot.written_during_verification) and do not block it;
 consider adding them to .gitignore. If verification changes existing files, review those changes and rerun DiffCI

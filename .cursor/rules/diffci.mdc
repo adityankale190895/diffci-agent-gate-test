@@ -6,7 +6,7 @@ alwaysApply: true
 Before proposing, committing, or opening pull requests, run:
 
 ```bash
-npx "@diffci.com/diffci@latest" verify --changed --json
+npm run diffci:verify
 ```
 
-DiffCI verify snapshots staged, unstaged, and untracked changes, runs selected or conservative full-fallback verification, and succeeds only when the exact snapshot passes. It sends nothing. If verification changes generated files, review them and rerun. Required project CI remains authoritative.
+DiffCI verify snapshots staged, unstaged, and untracked changes, runs selected or conservative full-fallback verification, and succeeds only when the exact snapshot passes. It uploads no code, paths or reports by default; runs are counted with the repository name (`DO_NOT_TRACK=1` stops it). If verification changes generated files, review them and rerun. Required project CI remains authoritative.

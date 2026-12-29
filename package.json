@@ -4,10 +4,14 @@
   "type": "module",
   "scripts": {
     "test": "vitest run",
-    "lint": "node --check src/math.js && node --check src/strings.js && node --check src/dates.js"
+    "lint": "node --check src/math.js && node --check src/strings.js && node --check src/dates.js",
+    "diffci:verify": "diffci verify --changed --json",
+    "diffci:verify:staged": "diffci verify --staged --json",
+    "diffci:check": "diffci check",
+    "diffci:observe": "diffci observe --no-send"
   },
   "devDependencies": {
-    "@diffci.com/diffci": "0.3.106",
+    "@diffci.com/diffci": "0.3.107",
     "vitest": "^3.2.4"
   }
 }
