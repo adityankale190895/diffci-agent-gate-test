@@ -1,6 +1,8 @@
 # Gemini CLI Action: run from the Actions tab with a task. The DiffCI MCP server is passed through the
 # settings input. The next step commits to a gemini/ branch (a prefix DiffCI does not recognise) and opens
 # the pull request with AGENT_PR_TOKEN if that secret exists, else the built-in token.
+# Gemini CLI strips unlisted variables from tools and MCP servers in GitHub Actions, so the settings allow
+# DIFFCI_USAGE_INTERNAL by name.
 # Needs: the GEMINI_API_KEY secret.
 name: Gemini
 on:
@@ -10,6 +12,9 @@ on:
         description: Task for Gemini
         required: true
         default: Add a truncate(text, max) function to src/strings.js and a test for it.
+env:
+  # Own test repository: count its DiffCI runs as internal usage, not adoption.
+  DIFFCI_USAGE_INTERNAL: "1"
 jobs:
   gemini:
     runs-on: ubuntu-24.04
@@ -37,6 +42,9 @@ jobs:
                   "args": ["--yes", "--package", "@diffci.com/diffci@0.3.107", "diffci-mcp"],
                   "trust": true
                 }
+              },
+              "security": {
+                "environmentVariableRedaction": { "allowed": ["DIFFCI_USAGE_INTERNAL"] }
               },
               "tools": {
                 "core": ["read_file", "write_file", "replace", "list_directory", "glob", "search_file_content", "run_shell_command(npm)", "run_shell_command(npx)"]
