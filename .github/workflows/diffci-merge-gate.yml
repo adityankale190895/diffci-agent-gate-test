@@ -41,7 +41,7 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm ci
-      - uses: DiffCI/core@v0.3.107 # immutable release tag
+      - uses: DiffCI/core@v0.3.109 # immutable release tag
         with:
           node-version: "22"
           verify: "true"

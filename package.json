@@ -11,7 +11,7 @@
     "diffci:observe": "diffci observe --no-send"
   },
   "devDependencies": {
-    "@diffci.com/diffci": "0.3.107",
+    "@diffci.com/diffci": "0.3.109",
     "vitest": "^3.2.4"
   }
 }
